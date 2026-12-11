@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - SecureBank{% endblock %}
+
+{% block body %}
+    <div class="d-flex" style="min-height: 100vh;">
+
+        {# ===== Barre latérale ===== #}
+        <nav class="bg-dark text-white p-3 d-flex flex-column" style="width: 250px;">
+            <h4 class="text-center mb-4">SecureBank</h4>
+            <p class="text-center text-secondary small mb-4">Espace administrateur</p>
+
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li class="nav-item mb-1">
+                    <a href="{{ path('admin_dashboard') }}" class="nav-link text-white">Tableau de bord</a>
+                </li>
+                <li class="nav-item mb-1"><a href="#" class="nav-link text-white">Services</a></li>
+                <li class="nav-item mb-1"><a href="#" class="nav-link text-white">Clients</a></li>
+                <li class="nav-item mb-1"><a href="#" class="nav-link text-white">Comptes bancaires</a></li>
+                <li class="nav-item mb-1"><a href="#" class="nav-link text-white">Demandes de services</a></li>
+                <li class="nav-item mb-1"><a href="#" class="nav-link text-white">Transactions</a></li>
+            </ul>
+
+            <hr>
+            <div class="small mb-2">Connecté : {{ app.user.prenom }} {{ app.user.nom }}</div>
+            <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm">Se déconnecter</a>
+        </nav>
+
+        {# ===== Contenu de la page ===== #}
+        <main class="flex-grow-1 p-4 bg-light">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ type }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block admin_content %}{% endblock %}
+        </main>
+    </div>
+{% endblock %}
