@@ -38,6 +38,12 @@ class Transaction
     #[ORM\ManyToOne(inversedBy: 'transactionsRecues')]
     private ?Compte $compteDestination = null;
 
+    public function __construct()
+    {
+        $this->dateTransaction = new \DateTimeImmutable();
+        $this->statut = 'en_attente';
+        $this->reference = 'TRX-' . strtoupper(bin2hex(random_bytes(6)));
+    }
     public function getId(): ?int
     {
         return $this->id;

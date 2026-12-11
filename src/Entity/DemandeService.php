@@ -37,6 +37,11 @@ class DemandeService
     #[ORM\JoinColumn(nullable: false)]
     private ?Service $service = null;
 
+    public function __construct()
+    {
+        $this->dateDemande = new \DateTimeImmutable();
+        $this->statut = 'en_attente';
+    }
     public function getId(): ?int
     {
         return $this->id;

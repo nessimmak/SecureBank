@@ -51,6 +51,9 @@ class Compte
     {
         $this->transactionsEmises = new ArrayCollection();
         $this->transactionsRecues = new ArrayCollection();
+        $this->dateCreation = new \DateTimeImmutable();
+        $this->statut = 'actif';
+        $this->solde = '0.000';
     }
 
     public function getId(): ?int

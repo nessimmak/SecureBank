@@ -43,6 +43,7 @@ class Service
     public function __construct()
     {
         $this->demandes = new ArrayCollection();
+        $this->isDisponible = true;
     }
 
     public function getId(): ?int
