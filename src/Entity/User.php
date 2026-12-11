@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -51,11 +53,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?bool $isActivate = null;
 
+    /**
+     * @var Collection<int, Compte>
+     */
+    #[ORM\OneToMany(targetEntity: Compte::class, mappedBy: 'client')]
+    private Collection $comptes;
+
+    /**
+     * @var Collection<int, DemandeService>
+     */
+    #[ORM\OneToMany(targetEntity: DemandeService::class, mappedBy: 'client')]
+    private Collection $demandes;
+
     public function __construct()
     {
         $this->roles = ['ROLE_CLIENT'];
         $this->dateInscription = new \DateTimeImmutable();
         $this->isActivate = true;
+        $this->comptes = new ArrayCollection();
+        $this->demandes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -207,6 +223,66 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setIsActivate(bool $isActivate): static
     {
         $this->isActivate = $isActivate;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Compte>
+     */
+    public function getComptes(): Collection
+    {
+        return $this->comptes;
+    }
+
+    public function addCompte(Compte $compte): static
+    {
+        if (!$this->comptes->contains($compte)) {
+            $this->comptes->add($compte);
+            $compte->setClient($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCompte(Compte $compte): static
+    {
+        if ($this->comptes->removeElement($compte)) {
+            // set the owning side to null (unless already changed)
+            if ($compte->getClient() === $this) {
+                $compte->setClient(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, DemandeService>
+     */
+    public function getDemandes(): Collection
+    {
+        return $this->demandes;
+    }
+
+    public function addDemande(DemandeService $demande): static
+    {
+        if (!$this->demandes->contains($demande)) {
+            $this->demandes->add($demande);
+            $demande->setClient($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDemande(DemandeService $demande): static
+    {
+        if ($this->demandes->removeElement($demande)) {
+            // set the owning side to null (unless already changed)
+            if ($demande->getClient() === $this) {
+                $demande->setClient(null);
+            }
+        }
 
         return $this;
     }
