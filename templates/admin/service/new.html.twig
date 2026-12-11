@@ -1,0 +1,15 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Nouveau service - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-4">Ajouter un service</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {{ include('admin/service/_form.html.twig', {'button_label': 'Ajouter'}) }}
+        </div>
+    </div>
+
+    <a href="{{ path('app_admin_service_index') }}" class="btn btn-link mt-3">← Retour à la liste</a>
+{% endblock %}
