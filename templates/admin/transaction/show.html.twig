@@ -1,0 +1,70 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Transaction {{ transaction.reference }} - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-4">Transaction <code>{{ transaction.reference }}</code></h1>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Type :</strong> {{ transaction.type|capitalize }}</p>
+                    <p><strong>Montant :</strong> <span class="fs-4">{{ transaction.montant|number_format(3, ',', ' ') }} TND</span></p>
+                    <p><strong>Date :</strong> {{ transaction.dateTransaction|date('d/m/Y à H:i') }}</p>
+                    <p><strong>Motif :</strong> {{ transaction.motif ?: '—' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Statut :</strong>
+                        {% if transaction.statut == 'en_attente' %}
+                            <span class="badge text-bg-warning">En attente</span>
+                        {% elseif transaction.statut == 'validee' %}
+                            <span class="badge text-bg-success">Validée</span>
+                        {% else %}
+                            <span class="badge text-bg-danger">Refusée</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Compte émetteur :</strong>
+                        {% if transaction.compteSource %}
+                            <a href="{{ path('app_admin_compte_show', {'id': transaction.compteSource.id}) }}"><code>{{ transaction.compteSource.rib }}</code></a><br>
+                            <small class="text-muted">{{ transaction.compteSource.client.prenom }} {{ transaction.compteSource.client.nom }} — solde : {{ transaction.compteSource.solde|number_format(3, ',', ' ') }} TND</small>
+                        {% else %}—{% endif %}
+                    </p>
+                    <p><strong>Compte destinataire :</strong>
+                        {% if transaction.compteDestination %}
+                            <a href="{{ path('app_admin_compte_show', {'id': transaction.compteDestination.id}) }}"><code>{{ transaction.compteDestination.rib }}</code></a><br>
+                            <small class="text-muted">{{ transaction.compteDestination.client.prenom }} {{ transaction.compteDestination.client.nom }} — solde : {{ transaction.compteDestination.solde|number_format(3, ',', ' ') }} TND</small>
+                        {% else %}—{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if transaction.statut == 'en_attente' %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">Traiter la transaction</div>
+            <div class="card-body">
+                <form method="post" action="{{ path('app_admin_transaction_process', {'id': transaction.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('traiter-trx' ~ transaction.id) }}">
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="validee"
+                        class="btn btn-success"
+                        onclick="return confirm('Valider cette transaction ? Les soldes seront modifiés.');"
+                    >Valider</button>
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="refusee"
+                        class="btn btn-danger"
+                        onclick="return confirm('Refuser cette transaction ?');"
+                    >Refuser</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    <a href="{{ path('app_admin_transaction_index') }}" class="btn btn-link">← Retour à la liste</a>
+{% endblock %}

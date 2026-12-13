@@ -40,4 +40,25 @@ class TransactionRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    /**
+     * Retourne les transactions avec leurs comptes, filtrées par statut et/ou type.
+     *
+     * @return Transaction[]
+     */
+    public function search(?string $statut = null, ?string $type = null): array
+    {
+        $qb = $this->createQueryBuilder('t')
+            ->leftJoin('t.compteSource', 'cs')->addSelect('cs')
+            ->leftJoin('t.compteDestination', 'cd')->addSelect('cd')
+            ->orderBy('t.dateTransaction', 'DESC');
+
+        if ($statut) {
+            $qb->andWhere('t.statut = :statut')->setParameter('statut', $statut);
+        }
+        if ($type) {
+            $qb->andWhere('t.type = :type')->setParameter('type', $type);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

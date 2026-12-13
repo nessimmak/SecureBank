@@ -16,10 +16,11 @@ class Compte
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 20)]
-    private ?string $rib = null;
 
     #[ORM\Column(length: 20, unique: true)]
+    private ?string $rib = null;
+
+    #[ORM\Column(length: 20)]
     private ?string $type = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 15, scale: 3)]
