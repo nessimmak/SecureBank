@@ -1,16 +1,22 @@
-{% extends 'base.html.twig' %}
+{% extends 'client/base_client.html.twig' %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Inscription - SecureBank{% endblock %}
 
-{% block body %}
-    <h1>Register</h1>
+{% block client_content %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-4 text-center">Créer mon espace client</h1>
 
-    {{ form_errors(registrationForm) }}
+                    {{ form_start(registrationForm) }}
+                        {{ form_widget(registrationForm) }}
+                        <button type="submit" class="btn btn-primary w-100 mt-3">S'inscrire</button>
+                    {{ form_end(registrationForm) }}
 
-    {{ form_start(registrationForm) }}
-        {{ form_widget(registrationForm) }}
-        
-
-        <button type="submit" class="btn">S'inscrire</button>
-    {{ form_end(registrationForm) }}
+                    <p class="text-center mt-3 mb-0">Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
