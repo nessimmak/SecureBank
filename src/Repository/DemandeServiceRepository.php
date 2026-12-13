@@ -40,4 +40,24 @@ class DemandeServiceRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    /**
+     * Retourne les demandes avec leur client et leur service, filtrées par statut si demandé.
+     *
+     * @return DemandeService[]
+     */
+    public function findByStatut(?string $statut = null): array
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->innerJoin('d.client', 'u')->addSelect('u')
+            ->innerJoin('d.service', 's')->addSelect('s')
+            ->orderBy('d.dateDemande', 'DESC');
+
+        if ($statut) {
+            $qb->andWhere('d.statut = :statut')
+                ->setParameter('statut', $statut);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

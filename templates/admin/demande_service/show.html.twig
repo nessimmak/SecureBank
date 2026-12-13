@@ -1,0 +1,81 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Demande #{{ demande.id }} - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-4">Demande n° {{ demande.id }}</h1>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Client :</strong>
+                        <a href="{{ path('app_admin_client_show', {'id': demande.client.id}) }}">{{ demande.client.prenom }} {{ demande.client.nom }}</a>
+                    </p>
+                    <p><strong>Service demandé :</strong> {{ demande.service.nom }}</p>
+                    <p><strong>Frais :</strong> {{ demande.service.frais|number_format(3, ',', ' ') }} TND</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Date de la demande :</strong> {{ demande.dateDemande|date('d/m/Y à H:i') }}</p>
+                    <p><strong>Statut :</strong>
+                        {% if demande.statut == 'en_attente' %}
+                            <span class="badge text-bg-warning">En attente</span>
+                        {% elseif demande.statut == 'acceptee' %}
+                            <span class="badge text-bg-success">Acceptée</span>
+                        {% else %}
+                            <span class="badge text-bg-danger">Refusée</span>
+                        {% endif %}
+                    </p>
+                    {% if demande.dateTraitement %}
+                        <p><strong>Traitée le :</strong> {{ demande.dateTraitement|date('d/m/Y à H:i') }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <p>
+                <strong>Justificatif :</strong>
+                {% if demande.justificatif %}
+                    <a href="{{ path('app_admin_demande_justificatif', {'id': demande.id}) }}" class="btn btn-sm btn-outline-secondary">Télécharger</a>
+                {% else %}
+                    <span class="text-muted">Aucun justificatif joint.</span>
+                {% endif %}
+            </p>
+
+            {% if demande.commentaire %}
+                <p><strong>Commentaire de l'administrateur :</strong></p>
+                <p class="border rounded p-2 bg-light">{{ demande.commentaire|nl2br }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if demande.statut == 'en_attente' %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-bold">Traiter la demande</div>
+            <div class="card-body">
+                <form method="post" action="{{ path('app_admin_demande_process', {'id': demande.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('traiter' ~ demande.id) }}">
+                    <div class="mb-3">
+                        <label for="commentaire" class="form-label">Commentaire (facultatif)</label>
+                        <textarea id="commentaire" name="commentaire" class="form-control" rows="3" maxlength="500"></textarea>
+                    </div>
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="acceptee"
+                        class="btn btn-success"
+                        onclick="return confirm('Accepter cette demande ?');"
+                    >Accepter</button>
+                    <button
+                        type="submit"
+                        name="decision"
+                        value="refusee"
+                        class="btn btn-danger"
+                        onclick="return confirm('Refuser cette demande ?');"
+                    >Refuser</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    <a href="{{ path('app_admin_demande_index') }}" class="btn btn-link">← Retour à la liste</a>
+{% endblock %}

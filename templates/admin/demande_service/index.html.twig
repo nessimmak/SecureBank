@@ -1,0 +1,64 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Demandes de services - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-4">Demandes de services</h1>
+
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link {{ statut is null ? 'active' }}" href="{{ path('app_admin_demande_index') }}">Toutes</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ statut == 'en_attente' ? 'active' }}" href="{{ path('app_admin_demande_index', {'statut': 'en_attente'}) }}">En attente</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ statut == 'acceptee' ? 'active' }}" href="{{ path('app_admin_demande_index', {'statut': 'acceptee'}) }}">Acceptées</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ statut == 'refusee' ? 'active' }}" href="{{ path('app_admin_demande_index', {'statut': 'refusee'}) }}">Refusées</a>
+        </li>
+    </ul>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Service</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for demande in demandes %}
+                        <tr>
+                            <td>{{ demande.dateDemande|date('d/m/Y H:i') }}</td>
+                            <td>{{ demande.client.prenom }} {{ demande.client.nom }}</td>
+                            <td>{{ demande.service.nom }}</td>
+                            <td>
+                                {% if demande.statut == 'en_attente' %}
+                                    <span class="badge text-bg-warning">En attente</span>
+                                {% elseif demande.statut == 'acceptee' %}
+                                    <span class="badge text-bg-success">Acceptée</span>
+                                {% else %}
+                                    <span class="badge text-bg-danger">Refusée</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ path('app_admin_demande_show', {'id': demande.id}) }}" class="btn btn-sm btn-outline-primary">Voir</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Aucune demande.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="text-muted small mt-2">{{ demandes|length }} demande(s) affichée(s)</p>
+{% endblock %}
