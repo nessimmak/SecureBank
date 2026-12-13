@@ -1,0 +1,59 @@
+{% extends 'client/base_client.html.twig' %}
+
+{% block title %}Nos services - SecureBank{% endblock %}
+
+{% block client_content %}
+    <h1 class="mb-4">Nos services bancaires</h1>
+
+    <form method="get" action="{{ path('app_service_index') }}" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un service">
+        </div>
+        <div class="col-md-3">
+            <select name="categorie" class="form-select">
+                <option value="">Toutes les catégories</option>
+                {% for cle, libelle in categories %}
+                    <option value="{{ cle }}" {{ categorie == cle ? 'selected' }}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="tri" class="form-select">
+                <option value="nom" {{ tri == 'nom' ? 'selected' }}>Trier par nom</option>
+                <option value="frais_asc" {{ tri == 'frais_asc' ? 'selected' }}>Frais croissants</option>
+                <option value="frais_desc" {{ tri == 'frais_desc' ? 'selected' }}>Frais décroissants</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Filtrer</button>
+            {% if q or categorie or tri != 'nom' %}
+                <a href="{{ path('app_service_index') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="row g-4">
+        {% for service in services %}
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    {% if service.image %}
+                        <img src="{{ asset('uploads/services/' ~ service.image) }}" alt="{{ service.nom }}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge text-bg-secondary align-self-start mb-2">{{ categories[service.categorie] ?? service.categorie }}</span>
+                        <h5 class="card-title">{{ service.nom }}</h5>
+                        <p class="card-text text-muted flex-grow-1">{{ service.description|u.truncate(100, '…') }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>{{ service.frais|number_format(3, ',', ' ') }} TND</strong>
+                            <a href="{{ path('app_service_show', {'id': service.id}) }}" class="btn btn-sm btn-outline-primary">Détails</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">Aucun service ne correspond à votre recherche.</div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

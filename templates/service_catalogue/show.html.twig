@@ -1,0 +1,32 @@
+{% extends 'client/base_client.html.twig' %}
+
+{% block title %}{{ service.nom }} - SecureBank{% endblock %}
+
+{% block client_content %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_service_index') }}">Services</a></li>
+            <li class="breadcrumb-item active">{{ service.nom }}</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm">
+        <div class="row g-0">
+            <div class="col-md-5">
+                {% if service.image %}
+                    <img src="{{ asset('uploads/services/' ~ service.image) }}" alt="{{ service.nom }}" class="img-fluid rounded-start w-100" style="object-fit: cover; max-height: 380px;">
+                {% endif %}
+            </div>
+            <div class="col-md-7">
+                <div class="card-body p-4">
+                    <span class="badge text-bg-secondary mb-2">{{ categories[service.categorie] ?? service.categorie }}</span>
+                    <h1 class="h2">{{ service.nom }}</h1>
+                    <p class="fs-4 text-primary">{{ service.frais|number_format(3, ',', ' ') }} TND</p>
+                    <p>{{ service.description|nl2br }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="{{ path('app_service_index') }}" class="btn btn-link mt-3">← Retour aux services</a>
+{% endblock %}

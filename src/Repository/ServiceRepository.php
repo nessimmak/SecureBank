@@ -40,4 +40,33 @@ class ServiceRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    /**
+     * Catalogue public : uniquement les services disponibles, avec recherche, catégorie et tri.
+     *
+     * @return Service[]
+     */
+    public function findCatalogue(?string $q = null, ?string $categorie = null, string $tri = 'nom'): array
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->andWhere('s.isDisponible = true');
+
+        if ($q) {
+            $qb->andWhere('s.nom LIKE :q OR s.description LIKE :q')
+                ->setParameter('q', '%' . $q . '%');
+        }
+        if ($categorie) {
+            $qb->andWhere('s.categorie = :categorie')
+                ->setParameter('categorie', $categorie);
+        }
+
+        // Le tri passe par une liste autorisée : la valeur de l'adresse n'est jamais placée dans la requête
+        match ($tri) {
+            'frais_asc' => $qb->orderBy('s.frais', 'ASC'),
+            'frais_desc' => $qb->orderBy('s.frais', 'DESC'),
+            default => $qb->orderBy('s.nom', 'ASC'),
+        };
+
+        return $qb->getQuery()->getResult();
+    }
 }
