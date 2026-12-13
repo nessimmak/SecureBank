@@ -40,4 +40,23 @@ class CompteRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    /**
+     * Retourne les comptes avec leur propriétaire, avec une recherche facultative.
+     *
+     * @return Compte[]
+     */
+    public function search(?string $search = null): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->innerJoin('c.client', 'u')
+            ->addSelect('u')
+            ->orderBy('c.id', 'DESC');
+
+        if ($search) {
+            $qb->andWhere('c.rib LIKE :s OR u.nom LIKE :s OR u.prenom LIKE :s OR u.cin LIKE :s')
+                ->setParameter('s', '%' . $search . '%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

@@ -1,0 +1,16 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Modifier un compte - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-4">Modifier le compte <code>{{ compte.rib }}</code></h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p class="text-muted small">Le titulaire et le solde ne sont pas modifiables : le solde évolue uniquement par les transactions.</p>
+            {{ include('admin/compte/_form.html.twig', {'button_label': 'Enregistrer les modifications'}) }}
+        </div>
+    </div>
+
+    <a href="{{ path('app_admin_compte_show', {'id': compte.id}) }}" class="btn btn-link mt-3">← Retour au compte</a>
+{% endblock %}

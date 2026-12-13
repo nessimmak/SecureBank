@@ -1,0 +1,66 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Comptes bancaires - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Comptes bancaires</h1>
+        <a href="{{ path('app_admin_compte_new') }}" class="btn btn-primary">+ Ouvrir un compte</a>
+    </div>
+
+    <form method="get" action="{{ path('app_admin_compte_index') }}" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Rechercher par RIB, nom, prénom ou CIN">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Rechercher</button>
+            {% if search %}
+                <a href="{{ path('app_admin_compte_index') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>RIB</th>
+                        <th>Titulaire</th>
+                        <th>Type</th>
+                        <th class="text-end">Solde</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for compte in comptes %}
+                        <tr>
+                            <td><code>{{ compte.rib }}</code></td>
+                            <td>{{ compte.client.prenom }} {{ compte.client.nom }}</td>
+                            <td>{{ compte.type|capitalize }}</td>
+                            <td class="text-end">{{ compte.solde|number_format(3, ',', ' ') }} TND</td>
+                            <td>
+                                {% if compte.statut == 'actif' %}
+                                    <span class="badge text-bg-success">Actif</span>
+                                {% elseif compte.statut == 'suspendu' %}
+                                    <span class="badge text-bg-warning">Suspendu</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Clôturé</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ path('app_admin_compte_show', {'id': compte.id}) }}" class="btn btn-sm btn-outline-primary">Voir</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Aucun compte trouvé.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="text-muted small mt-2">{{ comptes|length }} compte(s) affiché(s)</p>
+{% endblock %}

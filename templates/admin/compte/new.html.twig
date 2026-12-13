@@ -1,0 +1,16 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Ouvrir un compte - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-4">Ouvrir un compte bancaire</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p class="text-muted small">Le RIB est généré automatiquement. Un dépôt initial éventuel sera enregistré comme une transaction.</p>
+            {{ include('admin/compte/_form.html.twig', {'button_label': 'Ouvrir le compte'}) }}
+        </div>
+    </div>
+
+    <a href="{{ path('app_admin_compte_index') }}" class="btn btn-link mt-3">← Retour à la liste</a>
+{% endblock %}

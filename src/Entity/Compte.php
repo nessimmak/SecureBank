@@ -19,7 +19,7 @@ class Compte
     #[ORM\Column(length: 20)]
     private ?string $rib = null;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 20, unique: true)]
     private ?string $type = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 15, scale: 3)]
