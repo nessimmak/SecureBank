@@ -57,4 +57,23 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    /**
+     * Retourne les clients (ROLE_CLIENT), avec une recherche facultative.
+     *
+     * @return User[]
+     */
+    public function findClients(?string $search = null): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.roles LIKE :role')
+            ->setParameter('role', '%"ROLE_CLIENT"%')
+            ->orderBy('u.id', 'DESC');
+
+        if ($search) {
+            $qb->andWhere('u.nom LIKE :s OR u.prenom LIKE :s OR u.email LIKE :s OR u.cin LIKE :s')
+                ->setParameter('s', '%' . $search . '%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

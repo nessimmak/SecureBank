@@ -1,0 +1,91 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ client.prenom }} {{ client.nom }} - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ client.prenom }} {{ client.nom }}</h1>
+        <form
+            method="post"
+            action="{{ path('app_admin_client_toggle', {'id': client.id}) }}"
+            onsubmit="return confirm('{{ client.isActivate ? 'Bloquer' : 'Débloquer' }} ce client ?');"
+        >
+            <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ client.id) }}">
+            {% if client.isActivate %}
+                <button class="btn btn-danger">Bloquer le client</button>
+            {% else %}
+                <button class="btn btn-success">Débloquer le client</button>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Informations personnelles</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Email :</strong> {{ client.email }}</p>
+                    <p><strong>Téléphone :</strong> {{ client.telephone }}</p>
+                    <p><strong>CIN :</strong> {{ client.cin }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Inscrit le :</strong> {{ client.dateInscription|date('d/m/Y à H:i') }}</p>
+                    <p><strong>Statut :</strong>
+                        {% if client.isActivate %}
+                            <span class="badge text-bg-success">Actif</span>
+                        {% else %}
+                            <span class="badge text-bg-danger">Bloqué</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Comptes bancaires ({{ client.comptes|length }})</div>
+        <div class="card-body p-0">
+            <table class="table mb-0">
+                <thead class="table-light">
+                    <tr><th>RIB</th><th>Type</th><th>Solde</th><th>Statut</th></tr>
+                </thead>
+                <tbody>
+                    {% for compte in client.comptes %}
+                        <tr>
+                            <td>{{ compte.rib }}</td>
+                            <td>{{ compte.type|capitalize }}</td>
+                            <td>{{ compte.solde|number_format(3, ',', ' ') }} TND</td>
+                            <td>{{ compte.statut|capitalize }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Aucun compte bancaire.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Demandes de services ({{ client.demandes|length }})</div>
+        <div class="card-body p-0">
+            <table class="table mb-0">
+                <thead class="table-light">
+                    <tr><th>Service</th><th>Date</th><th>Statut</th></tr>
+                </thead>
+                <tbody>
+                    {% for demande in client.demandes %}
+                        <tr>
+                            <td>{{ demande.service.nom }}</td>
+                            <td>{{ demande.dateDemande|date('d/m/Y') }}</td>
+                            <td>{{ demande.statut|replace({'_': ' '})|capitalize }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Aucune demande.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="{{ path('app_admin_client_index') }}" class="btn btn-link">← Retour à la liste</a>
+{% endblock %}
