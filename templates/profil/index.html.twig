@@ -1,0 +1,38 @@
+{% extends 'client/base_client.html.twig' %}
+
+{% block title %}Mon profil - SecureBank{% endblock %}
+
+{% block client_content %}
+    <h1 class="mb-4">Mon profil</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">Mes informations</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Email :</strong> {{ app.user.email }}</p>
+                    <p class="mb-1"><strong>CIN :</strong> {{ app.user.cin }}</p>
+                    <p class="text-muted small">Votre email et votre CIN servent à vous identifier : pour les modifier, contactez votre agence.</p>
+                    <hr>
+                    {{ form_start(profilForm) }}
+                        {{ form_widget(profilForm) }}
+                        <button type="submit" class="btn btn-primary mt-3">Enregistrer</button>
+                    {{ form_end(profilForm) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">Changer mon mot de passe</div>
+                <div class="card-body">
+                    <p class="text-muted small">Après le changement, vous serez déconnecté et devrez vous reconnecter avec votre nouveau mot de passe.</p>
+                    {{ form_start(passwordForm) }}
+                        {{ form_widget(passwordForm) }}
+                        <button type="submit" class="btn btn-warning mt-3">Changer le mot de passe</button>
+                    {{ form_end(passwordForm) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
