@@ -21,5 +21,15 @@
     </head>
     <body>
         {% block body %}{% endblock %}
+        {% if app.user %}
+            <script>
+                // Si la page est restaurée depuis le cache arrière/avant (bfcache), on la recharge
+                window.addEventListener("pageshow", function (event) {
+                    if (event.persisted) {
+                        window.location.reload();
+                    }
+                });
+            </script>
+        {% endif %}
     </body>
 </html>
