@@ -26,6 +26,10 @@ security:
         enable_csrf: true
       logout:
         path: app_logout
+      login_throttling:
+        max_attempts: 5
+        interval: "15 minutes"
+
         # where to redirect after logout
         # target: app_any_route
 
