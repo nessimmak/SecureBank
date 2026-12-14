@@ -1,0 +1,35 @@
+{% extends 'client/base_client.html.twig' %}
+
+{% block title %}Mes comptes - SecureBank{% endblock %}
+
+{% block client_content %}
+    <h1 class="mb-4">Mes comptes</h1>
+
+    <div class="row g-4">
+        {% for compte in comptes %}
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100 {{ compte.statut == 'cloture' ? 'border-secondary' }}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">Compte {{ compte.type == 'epargne' ? 'épargne' : 'courant' }}</h5>
+                            {% if compte.statut == 'actif' %}
+                                <span class="badge text-bg-success">Actif</span>
+                            {% elseif compte.statut == 'suspendu' %}
+                                <span class="badge text-bg-warning">Suspendu</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Clôturé</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-muted mb-3"><code>{{ compte.rib }}</code></p>
+                        <p class="display-6 mb-3">{{ compte.solde|number_format(3, ',', ' ') }} <small class="fs-6">TND</small></p>
+                        <a href="{{ path('app_mes_comptes_show', {'id': compte.id}) }}" class="btn btn-outline-primary">Voir l'historique</a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">Vous n'avez pas encore de compte bancaire. Contactez votre agence pour en ouvrir un.</div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

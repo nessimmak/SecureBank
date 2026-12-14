@@ -1,0 +1,139 @@
+{% extends 'client/base_client.html.twig' %}
+
+{% block title %}Compte {{ compte.rib }} - SecureBank{% endblock %}
+
+{% block client_content %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_mes_comptes') }}">Mes comptes</a></li>
+            <li class="breadcrumb-item active">{{ compte.rib }}</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="h4">Compte {{ compte.type == 'epargne' ? 'épargne' : 'courant' }}</h1>
+                    <p class="text-muted mb-0"><code>{{ compte.rib }}</code></p>
+                    <p class="small text-muted mb-0">Ouvert le {{ compte.dateCreation|date('d/m/Y') }}</p>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <p class="text-muted small mb-0">Solde actuel</p>
+                    <p class="display-6 mb-0">{{ compte.solde|number_format(3, ',', ' ') }} <small class="fs-6">TND</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Filtrer l'historique</div>
+        <div class="card-body">
+            <form method="get" action="{{ path('app_mes_comptes_show', {'id': compte.id}) }}" class="row g-2">
+                <div class="col-md-2">
+                    <label class="form-label small">Type</label>
+                    <select name="type" class="form-select">
+                        <option value="">Tous</option>
+                        <option value="virement" {{ filtres.type == 'virement' ? 'selected' }}>Virements</option>
+                        <option value="depot" {{ filtres.type == 'depot' ? 'selected' }}>Dépôts</option>
+                        <option value="retrait" {{ filtres.type == 'retrait' ? 'selected' }}>Retraits</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Du</label>
+                    <input type="date" name="du" value="{{ filtres.du }}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Au</label>
+                    <input type="date" name="au" value="{{ filtres.au }}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Montant min</label>
+                    <input type="number" step="0.001" min="0" name="min" value="{{ filtres.min }}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Montant max</label>
+                    <input type="number" step="0.001" min="0" name="max" value="{{ filtres.max }}" class="form-control">
+                </div>
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button class="btn btn-primary">Filtrer</button>
+                    <a href="{{ path('app_mes_comptes_show', {'id': compte.id}) }}" class="btn btn-outline-secondary">Réinitialiser</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header fw-bold">Historique des opérations ({{ total }})</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Opération</th>
+                            <th>Contrepartie</th>
+                            <th>Statut</th>
+                            <th class="text-end">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                            {% set credit = t.compteDestination is not null and t.compteDestination.id == compte.id %}
+                            {% set autre = credit ? t.compteSource : t.compteDestination %}
+                            <tr>
+                                <td>{{ t.dateTransaction|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    {{ t.type|capitalize }}
+                                    {% if t.motif %}<br><small class="text-muted">{{ t.motif }}</small>{% endif %}
+                                </td>
+                                <td>
+                                    {# Minimisation des données : seulement la fin du RIB de l'autre compte #}
+                                    {% if autre and autre.id != compte.id %}
+                                        <code>••••{{ autre.rib|slice(-6) }}</code>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td>
+                                    {% if t.statut == 'en_attente' %}
+                                        <span class="badge text-bg-warning">En attente</span>
+                                    {% elseif t.statut == 'validee' %}
+                                        <span class="badge text-bg-success">Validée</span>
+                                    {% else %}
+                                        <span class="badge text-bg-danger">Refusée</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end {{ t.statut == 'validee' ? (credit ? 'text-success' : 'text-danger') : 'text-muted' }}">
+                                    {{ credit ? '+' : '−' }} {{ t.montant|number_format(3, ',', ' ') }} TND
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">Aucune opération ne correspond à votre recherche.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if nbPages > 1 %}
+        {# On conserve les filtres dans les liens de pagination #}
+        {% set query = filtres|filter(v => v is not empty) %}
+        <nav aria-label="Pagination">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {{ page <= 1 ? 'disabled' }}">
+                    <a class="page-link" href="{{ path('app_mes_comptes_show', {'id': compte.id}|merge(query)|merge({'page': page - 1})) }}">Précédent</a>
+                </li>
+                {% for p in 1..nbPages %}
+                    <li class="page-item {{ p == page ? 'active' }}">
+                        <a class="page-link" href="{{ path('app_mes_comptes_show', {'id': compte.id}|merge(query)|merge({'page': p})) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+                <li class="page-item {{ page >= nbPages ? 'disabled' }}">
+                    <a class="page-link" href="{{ path('app_mes_comptes_show', {'id': compte.id}|merge(query)|merge({'page': page + 1})) }}">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+
+    <a href="{{ path('app_mes_comptes') }}" class="btn btn-link">← Retour à mes comptes</a>
+{% endblock %}
