@@ -101,4 +101,20 @@ class TransactionRepository extends ServiceEntityRepository
 
         return new Paginator($qb->getQuery(), false);
     }
+
+    /**
+     * Somme des virements sortants encore en attente d'un compte (montant déjà « réservé »).
+     */
+    public function sommeSortantesEnAttente(Compte $compte): string
+    {
+        $somme = $this->createQueryBuilder('t')
+            ->select('COALESCE(SUM(t.montant), 0)')
+            ->andWhere('t.compteSource = :compte')
+            ->andWhere("t.statut = 'en_attente'")
+            ->setParameter('compte', $compte)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (string) $somme;
+    }
 }

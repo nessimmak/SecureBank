@@ -1,0 +1,25 @@
+{% extends 'client/base_client.html.twig' %}
+
+{% block title %}Effectuer un virement - SecureBank{% endblock %}
+
+{% block client_content %}
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <h1 class="mb-4">Effectuer un virement</h1>
+
+            <div class="alert alert-info">
+                Le plafond est de {{ plafond|number_format(0, ',', ' ') }} TND par virement. Votre virement sera exécuté après validation par la banque.
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        {{ form_widget(form) }}
+                        <button type="submit" class="btn btn-success mt-3">Confirmer le virement</button>
+                        <a href="{{ path('app_mes_comptes') }}" class="btn btn-link mt-3">Annuler</a>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
