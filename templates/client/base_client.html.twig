@@ -11,6 +11,9 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{{ path('app_home') }}">Accueil</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ path('app_service_index') }}">Services</a></li>
+                    {% if is_granted('ROLE_CLIENT') %}
+                        <li class="nav-item"><a class="nav-link" href="{{ path('app_demande_index') }}">Mes demandes</a></li>
+                    {% endif %}
                 </ul>
                 <ul class="navbar-nav ms-auto align-items-lg-center">
                     {% if app.user %}

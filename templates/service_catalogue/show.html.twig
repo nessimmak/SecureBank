@@ -23,6 +23,11 @@
                     <h1 class="h2">{{ service.nom }}</h1>
                     <p class="fs-4 text-primary">{{ service.frais|number_format(3, ',', ' ') }} TND</p>
                     <p>{{ service.description|nl2br }}</p>
+                    {% if is_granted('ROLE_CLIENT') %}
+                        <a href="{{ path('app_demande_new', {'id': service.id}) }}" class="btn btn-primary">Demander ce service</a>
+                    {% elseif not app.user %}
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-primary">Connectez-vous pour demander ce service</a>
+                    {% endif %}
                 </div>
             </div>
         </div>

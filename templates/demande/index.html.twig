@@ -1,0 +1,56 @@
+{% extends 'client/base_client.html.twig' %}
+
+{% block title %}Mes demandes - SecureBank{% endblock %}
+
+{% block client_content %}
+    <h1 class="mb-4">Mes demandes de services</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Service</th>
+                            <th>Statut</th>
+                            <th>Réponse de la banque</th>
+                            <th>Justificatif</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for demande in demandes %}
+                            <tr>
+                                <td>{{ demande.dateDemande|date('d/m/Y H:i') }}</td>
+                                <td>{{ demande.service.nom }}</td>
+                                <td>
+                                    {% if demande.statut == 'en_attente' %}
+                                        <span class="badge text-bg-warning">En attente</span>
+                                    {% elseif demande.statut == 'acceptee' %}
+                                        <span class="badge text-bg-success">Acceptée</span>
+                                    {% else %}
+                                        <span class="badge text-bg-danger">Refusée</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ demande.commentaire ?: '—' }}</td>
+                                <td>
+                                    {% if demande.justificatif %}
+                                        <a href="{{ path('app_demande_justificatif', {'id': demande.id}) }}" class="btn btn-sm btn-outline-secondary">Télécharger</a>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    Vous n'avez fait aucune demande. <a href="{{ path('app_service_index') }}">Découvrir nos services</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

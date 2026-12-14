@@ -1,0 +1,29 @@
+{% extends 'client/base_client.html.twig' %}
+
+{% block title %}Demander un service - SecureBank{% endblock %}
+
+{% block client_content %}
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <h1 class="mb-4">Demander un service</h1>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">{{ service.nom }}</h5>
+                    <p class="card-text text-muted">{{ service.description|nl2br }}</p>
+                    <strong>Frais : {{ service.frais|number_format(3, ',', ' ') }} TND</strong>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        {{ form_widget(form) }}
+                        <button type="submit" class="btn btn-success mt-3">Envoyer ma demande</button>
+                        <a href="{{ path('app_service_show', {'id': service.id}) }}" class="btn btn-link mt-3">Annuler</a>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
