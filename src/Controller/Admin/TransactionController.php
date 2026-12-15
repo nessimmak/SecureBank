@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Transaction;
 use App\Repository\TransactionRepository;
+use App\Service\AuditLogger;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -44,7 +45,7 @@ final class TransactionController extends AbstractController
     }
 
     #[Route('/{id}/traiter', name: 'app_admin_transaction_process', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function process(Request $request, Transaction $transaction, EntityManagerInterface $entityManager): Response
+    public function process(Request $request, Transaction $transaction, EntityManagerInterface $entityManager, AuditLogger $audit): Response
     {
         $redirect = $this->redirectToRoute('app_admin_transaction_show', ['id' => $transaction->getId()], Response::HTTP_SEE_OTHER);
 
@@ -83,6 +84,10 @@ final class TransactionController extends AbstractController
         if ($erreur !== null) {
             $this->addFlash('warning', $erreur);
         } else {
+            $audit->log(
+                $decision === 'validee' ? 'transaction_validee' : 'transaction_refusee',
+                $transaction->getReference() . ' — ' . $transaction->getMontant() . ' TND',
+            );
             $this->addFlash('success', $decision === 'validee' ? 'La transaction a été validée et les soldes mis à jour.' : 'La transaction a été refusée.');
         }
 

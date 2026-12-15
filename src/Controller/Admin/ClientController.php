@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Service\AuditLogger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,7 +38,7 @@ final class ClientController extends AbstractController
     }
 
     #[Route('/{id}/toggle', name: 'app_admin_client_toggle', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function toggle(Request $request, User $client, EntityManagerInterface $entityManager): Response
+    public function toggle(Request $request, User $client, EntityManagerInterface $entityManager, AuditLogger $audit): Response
     {
         $this->denyUnlessClient($client);
 
@@ -49,6 +50,10 @@ final class ClientController extends AbstractController
 
         $client->setIsActivate(!$client->isActivate());
         $entityManager->flush();
+        $audit->log(
+            $client->isActivate() ? 'client_debloque' : 'client_bloque',
+            'Client : ' . $client->getEmail(),
+        );
 
         $this->addFlash(
             'success',

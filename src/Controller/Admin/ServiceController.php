@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Service;
 use App\Form\ServiceType;
 use App\Repository\ServiceRepository;
+use App\Service\AuditLogger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -26,7 +27,7 @@ final class ServiceController extends AbstractController
     }
 
     #[Route('/new', name: 'app_admin_service_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, AuditLogger $audit): Response
     {
         $service = new Service();
         $form = $this->createForm(ServiceType::class, $service, ['is_new' => true]);
@@ -39,6 +40,7 @@ final class ServiceController extends AbstractController
 
             $entityManager->persist($service);
             $entityManager->flush();
+            $audit->log('service_cree', $service->getNom());
 
             $this->addFlash('success', 'Le service a été ajouté avec succès.');
             return $this->redirectToRoute('app_admin_service_index', [], Response::HTTP_SEE_OTHER);
@@ -86,7 +88,7 @@ final class ServiceController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_admin_service_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function delete(Request $request, Service $service, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, Service $service, EntityManagerInterface $entityManager, AuditLogger $audit): Response
     {
         // Vérification du jeton CSRF : la suppression ne peut venir que de notre formulaire
         if (!$this->isCsrfTokenValid('delete' . $service->getId(), $request->getPayload()->getString('_token'))) {
@@ -101,8 +103,10 @@ final class ServiceController extends AbstractController
         }
 
         $this->deleteImage($service->getImage());
+        $nom = $service->getNom();
         $entityManager->remove($service);
         $entityManager->flush();
+        $audit->log('service_supprime', $nom);
 
         $this->addFlash('success', 'Le service a été supprimé.');
         return $this->redirectToRoute('app_admin_service_index', [], Response::HTTP_SEE_OTHER);

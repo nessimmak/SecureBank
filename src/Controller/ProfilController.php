@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Service\AuditLogger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -33,6 +34,7 @@ final class ProfilController extends AbstractController
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
         Security $security,
+        AuditLogger $audit
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -109,6 +111,7 @@ final class ProfilController extends AbstractController
                 $entityManager->flush();
 
                 // Déconnexion : le client se reconnecte avec son nouveau mot de passe
+                $audit->log('mot_de_passe_modifie');
                 $security->logout(false);
                 $this->addFlash('success', 'Votre mot de passe a été modifié. Veuillez vous reconnecter.');
 

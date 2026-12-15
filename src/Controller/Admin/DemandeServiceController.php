@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\DemandeService;
 use App\Repository\DemandeServiceRepository;
+use App\Service\AuditLogger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -43,7 +44,7 @@ final class DemandeServiceController extends AbstractController
     }
 
     #[Route('/{id}/traiter', name: 'app_admin_demande_process', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function process(Request $request, DemandeService $demande, EntityManagerInterface $entityManager): Response
+    public function process(Request $request, DemandeService $demande, EntityManagerInterface $entityManager, AuditLogger $audit): Response
     {
         $redirect = $this->redirectToRoute('app_admin_demande_show', ['id' => $demande->getId()], Response::HTTP_SEE_OTHER);
 
@@ -71,6 +72,10 @@ final class DemandeServiceController extends AbstractController
         $demande->setDateTraitement(new \DateTimeImmutable());
         $demande->setCommentaire($commentaire !== '' ? mb_substr($commentaire, 0, 500) : null);
         $entityManager->flush();
+        $audit->log(
+            $decision === 'acceptee' ? 'demande_acceptee' : 'demande_refusee',
+            'Demande n° ' . $demande->getId() . ' — ' . $demande->getService()->getNom(),
+        );
 
         $this->addFlash('success', $decision === 'acceptee' ? 'La demande a été acceptée.' : 'La demande a été refusée.');
         return $redirect;

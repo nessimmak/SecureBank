@@ -6,6 +6,7 @@ use App\Entity\Compte;
 use App\Entity\Transaction;
 use App\Form\CompteType;
 use App\Repository\CompteRepository;
+use App\Service\AuditLogger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,7 +30,7 @@ final class CompteController extends AbstractController
     }
 
     #[Route('/new', name: 'app_admin_compte_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager, CompteRepository $compteRepository): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, CompteRepository $compteRepository, AuditLogger $audit): Response
     {
         $compte = new Compte();
         $form = $this->createForm(CompteType::class, $compte, ['is_new' => true]);
@@ -55,6 +56,8 @@ final class CompteController extends AbstractController
 
             $entityManager->persist($compte);
             $entityManager->flush();
+            $audit->log('compte_ouvert', 'RIB ' . $compte->getRib() . ' — ' . $compte->getClient()->getEmail());
+
 
             $this->addFlash('success', 'Le compte ' . $compte->getRib() . ' a été créé avec succès.');
             return $this->redirectToRoute('app_admin_compte_show', ['id' => $compte->getId()], Response::HTTP_SEE_OTHER);
@@ -107,7 +110,7 @@ final class CompteController extends AbstractController
     }
 
     #[Route('/{id}/cloturer', name: 'app_admin_compte_close', methods: ['POST'], requirements: ['id' => '\d+'])]
-    public function close(Request $request, Compte $compte, EntityManagerInterface $entityManager): Response
+    public function close(Request $request, Compte $compte, EntityManagerInterface $entityManager, AuditLogger $audit): Response
     {
         if (!$this->isCsrfTokenValid('close' . $compte->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('danger', 'Action refusée : jeton de sécurité invalide.');
@@ -122,6 +125,7 @@ final class CompteController extends AbstractController
 
         $compte->setStatut('cloture');
         $entityManager->flush();
+        $audit->log('compte_cloture', 'RIB ' . $compte->getRib());
 
         $this->addFlash('success', 'Le compte a été clôturé.');
         return $this->redirectToRoute('app_admin_compte_show', ['id' => $compte->getId()], Response::HTTP_SEE_OTHER);

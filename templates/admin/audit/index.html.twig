@@ -1,0 +1,90 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Journal d'audit - SecureBank{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-4">Journal d'audit</h1>
+
+    <form method="get" action="{{ path('app_admin_audit_index') }}" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <select name="action" class="form-select">
+                <option value="">Toutes les actions</option>
+                {% for code, libelle in actions %}
+                    <option value="{{ code }}" {{ action == code ? 'selected' }}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Filtrer</button>
+            {% if action %}
+                <a href="{{ path('app_admin_audit_index') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% set couleurs = {
+        'connexion_echouee': 'danger',
+        'client_bloque': 'danger',
+        'transaction_refusee': 'danger',
+        'demande_refusee': 'danger',
+        'service_supprime': 'danger',
+        'compte_cloture': 'warning',
+        'mot_de_passe_modifie': 'warning',
+        'connexion_reussie': 'secondary',
+        'client_debloque': 'success',
+        'transaction_validee': 'success',
+        'demande_acceptee': 'success'
+    } %}
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Action</th>
+                            <th>Acteur</th>
+                            <th>Adresse IP</th>
+                            <th>Détails</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td class="text-nowrap">{{ log.createdAt|date('d/m/Y H:i:s') }}</td>
+                                <td>
+                                    <span class="badge text-bg-{{ couleurs[log.action] ?? 'primary' }}">{{ actions[log.action] ?? log.action }}</span>
+                                </td>
+                                <td>{{ log.acteur ?: '—' }}</td>
+                                <td><code>{{ log.ip ?: '—' }}</code></td>
+                                <td>{{ log.details ?: '—' }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">Aucune entrée dans le journal.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted small mt-2">{{ total }} entrée(s). Le journal est en lecture seule : aucune entrée ne peut être modifiée ni supprimée.</p>
+
+    {% if nbPages > 1 %}
+        <nav aria-label="Pagination">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {{ page <= 1 ? 'disabled' }}">
+                    <a class="page-link" href="{{ path('app_admin_audit_index', {'page' : page - 1}|merge(action ? {'action' : action} : {})) }}">Précédent</a>
+                </li>
+                {% for p in 1..nbPages %}
+                    <li class="page-item {{ p == page ? 'active' }}">
+                        <a class="page-link" href="{{ path('app_admin_audit_index', {'page' : p}|merge(action ? {'action' : action} : {})) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+                <li class="page-item {{ page >= nbPages ? 'disabled' }}">
+                    <a class="page-link" href="{{ path('app_admin_audit_index', {'page' : page + 1}|merge(action ? {'action' : action} : {})) }}">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

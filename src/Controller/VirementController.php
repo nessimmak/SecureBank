@@ -7,6 +7,7 @@ use App\Entity\Transaction;
 use App\Entity\User;
 use App\Repository\CompteRepository;
 use App\Repository\TransactionRepository;
+use App\Service\AuditLogger;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -35,6 +36,7 @@ final class VirementController extends AbstractController
         EntityManagerInterface $entityManager,
         CompteRepository $compteRepository,
         TransactionRepository $transactionRepository,
+        AuditLogger $audit
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -128,6 +130,10 @@ final class VirementController extends AbstractController
 
                     $entityManager->persist($transaction);
                     $entityManager->flush();
+                    $audit->log(
+                        'virement_demande',
+                        $transaction->getReference() . ' — ' . $transaction->getMontant() . ' TND vers …' . substr($destination->getRib(), -6),
+                    );
 
                     $this->addFlash('success', 'Votre virement ' . $transaction->getReference() . ' a été enregistré. Il sera exécuté après validation par la banque.');
 
