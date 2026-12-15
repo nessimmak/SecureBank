@@ -2,7 +2,6 @@
 
 namespace App\EventSubscriber;
 
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
@@ -10,11 +9,11 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
  * Ajoute les en-têtes de sécurité HTTP à toutes les réponses du site.
+ * (Les en-têtes anti-cache des pages connectées sont gérés par NoCacheSubscriber.)
  */
 final class SecurityHeadersSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly Security $security,
         #[Autowire('%kernel.debug%')] private readonly bool $debug,
     ) {}
 
@@ -49,13 +48,6 @@ final class SecurityHeadersSubscriber implements EventSubscriberInterface
 
         // On ne révèle pas la technologie du serveur
         header_remove('X-Powered-By');
-
-        // Pages d'un utilisateur connecté : jamais de copie conservée par le navigateur
-        // (le bouton « Retour » après la déconnexion ne réaffiche pas de données bancaires)
-        if ($request->hasPreviousSession() && $this->security->getUser()) {
-            $headers->set('Cache-Control', 'no-store, private');
-            $headers->set('Pragma', 'no-cache');
-        }
 
         // En développement, la barre de débogage de Symfony n'est pas compatible avec la CSP.
         // Ces protections sont donc actives uniquement en production.
