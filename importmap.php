@@ -31,10 +31,7 @@ return [
     '@popperjs/core' => [
         'version' => '2.11.8',
     ],
-    'bootstrap/dist/css/bootstrap.min.css' => [
-        'version' => '5.3.9',
-        'type' => 'css',
-    ],
+
     'chart.js/auto' => [
         'version' => '4.6.3',
     ],
