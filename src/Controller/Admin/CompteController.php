@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Pagination\Page;
 use App\Entity\Compte;
 use App\Entity\Transaction;
 use App\Form\CompteType;
@@ -24,7 +25,10 @@ final class CompteController extends AbstractController
         $search = trim($request->query->getString('q'));
 
         return $this->render('admin/compte/index.html.twig', [
-            'comptes' => $compteRepository->search($search ?: null),
+            'comptes' => Page::depuis(
+                $compteRepository->rechercheQueryBuilder($search ?: null),
+                max(1, (int) $request->query->get('page', 1))
+            ),
             'search' => $search,
         ]);
     }

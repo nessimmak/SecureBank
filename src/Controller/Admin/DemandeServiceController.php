@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Pagination\Page;
 use App\Entity\DemandeService;
 use App\Repository\DemandeServiceRepository;
 use App\Service\AuditLogger;
@@ -30,7 +31,10 @@ final class DemandeServiceController extends AbstractController
         }
 
         return $this->render('admin/demande_service/index.html.twig', [
-            'demandes' => $repository->findByStatut($statut),
+            'demandes' => Page::depuis(
+                $repository->parStatutQueryBuilder($statut),
+                max(1, (int) $request->query->get('page', 1))
+            ),
             'statut' => $statut,
         ]);
     }

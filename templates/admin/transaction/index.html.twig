@@ -46,7 +46,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for t in transactions %}
+                    {% for t in transactions.elements %}
                         <tr>
                             <td>{{ t.dateTransaction|date('d/m/Y H:i') }}</td>
                             <td><code>{{ t.reference }}</code></td>
@@ -76,5 +76,5 @@
             </table>
         </div>
     </div>
-    <p class="text-muted small mt-2">{{ transactions|length }} transaction(s) affichée(s)</p>
+    {{ include('admin/_pagination.html.twig', {pagination: transactions, route: 'app_admin_transaction_index', params: {statut: statut, type: type}|filter(v => v)}) }}
 {% endblock %}

@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use Doctrine\ORM\QueryBuilder;
 use App\Entity\DemandeService;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -59,5 +60,20 @@ class DemandeServiceRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    public function parStatutQueryBuilder(?string $statut = null): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->innerJoin('d.client', 'u')->addSelect('u')
+            ->innerJoin('d.service', 's')->addSelect('s')
+            ->orderBy('d.dateDemande', 'DESC');
+
+        if ($statut) {
+            $qb->andWhere('d.statut = :statut')
+                ->setParameter('statut', $statut);
+        }
+
+        return $qb;
     }
 }

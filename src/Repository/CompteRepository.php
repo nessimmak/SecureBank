@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use Doctrine\ORM\QueryBuilder;
 use App\Entity\Compte;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -58,5 +59,20 @@ class CompteRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    public function rechercheQueryBuilder(?string $search = null): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->innerJoin('c.client', 'u')
+            ->addSelect('u')
+            ->orderBy('c.id', 'DESC');
+
+        if ($search) {
+            $qb->andWhere('c.rib LIKE :s OR u.nom LIKE :s OR u.prenom LIKE :s OR u.cin LIKE :s')
+                ->setParameter('s', '%' . $search . '%');
+        }
+
+        return $qb;
     }
 }

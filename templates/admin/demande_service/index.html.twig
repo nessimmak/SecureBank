@@ -33,7 +33,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for demande in demandes %}
+                    {% for demande in demandes.elements %}
                         <tr>
                             <td>{{ demande.dateDemande|date('d/m/Y H:i') }}</td>
                             <td>{{ demande.client.prenom }} {{ demande.client.nom }}</td>
@@ -60,5 +60,5 @@
             </table>
         </div>
     </div>
-    <p class="text-muted small mt-2">{{ demandes|length }} demande(s) affichée(s)</p>
+    {{ include('admin/_pagination.html.twig', {pagination : demandes, route : 'app_admin_demande_index', params : (statut ? {statut : statut} : {})}) }}
 {% endblock %}

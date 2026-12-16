@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use Doctrine\ORM\QueryBuilder;
 use App\Entity\Compte;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use App\Entity\Transaction;
@@ -116,5 +117,22 @@ class TransactionRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
 
         return (string) $somme;
+    }
+
+    public function rechercheQueryBuilder(?string $statut = null, ?string $type = null): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('t')
+            ->leftJoin('t.compteSource', 'cs')->addSelect('cs')
+            ->leftJoin('t.compteDestination', 'cd')->addSelect('cd')
+            ->orderBy('t.dateTransaction', 'DESC');
+
+        if ($statut) {
+            $qb->andWhere('t.statut = :statut')->setParameter('statut', $statut);
+        }
+        if ($type) {
+            $qb->andWhere('t.type = :type')->setParameter('type', $type);
+        }
+
+        return $qb;
     }
 }

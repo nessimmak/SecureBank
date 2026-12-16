@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Pagination\Page;
 use App\Entity\Transaction;
 use App\Repository\TransactionRepository;
 use App\Service\AuditLogger;
@@ -30,7 +31,10 @@ final class TransactionController extends AbstractController
         $type = in_array($type, self::TYPES, true) ? $type : null;
 
         return $this->render('admin/transaction/index.html.twig', [
-            'transactions' => $repository->search($statut, $type),
+            'transactions' => Page::depuis(
+                $repository->rechercheQueryBuilder($statut, $type),
+                max(1, (int) $request->query->get('page', 1))
+            ),
             'statut' => $statut,
             'type' => $type,
         ]);

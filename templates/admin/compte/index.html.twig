@@ -34,7 +34,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for compte in comptes %}
+                    {% for compte in comptes.elements %}
                         <tr>
                             <td><code>{{ compte.rib }}</code></td>
                             <td>{{ compte.client.prenom }} {{ compte.client.nom }}</td>
@@ -62,5 +62,5 @@
             </table>
         </div>
     </div>
-    <p class="text-muted small mt-2">{{ comptes|length }} compte(s) affiché(s)</p>
+    {{ include('admin/_pagination.html.twig', {pagination : comptes, route : 'app_admin_compte_index', params : (search ? {q : search} : {})}) }}
 {% endblock %}
