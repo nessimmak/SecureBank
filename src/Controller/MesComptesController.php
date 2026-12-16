@@ -43,7 +43,7 @@ final class MesComptesController extends AbstractController
             'montantMin' => $this->lireMontant($request->query->getString('min')),
             'montantMax' => $this->lireMontant($request->query->getString('max')),
         ];
-        $page = max(1, $request->query->getInt('page', 1));
+        $page = max(1, (int) $request->query->get('page', 1));
 
         $historique = $transactionRepository->findHistorique($compte, $filtres, $page, self::PAR_PAGE);
         $total = count($historique);

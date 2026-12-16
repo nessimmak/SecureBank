@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Pagination\Page;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Service\AuditLogger;
@@ -22,7 +23,7 @@ final class ClientController extends AbstractController
         $search = trim($request->query->getString('q'));
 
         return $this->render('admin/client/index.html.twig', [
-            'clients' => $userRepository->findClients($search ?: null),
+            'clients' => Page::depuis($userRepository->clientsQueryBuilder($search ?: null), max(1, (int) $request->query->get('page', 1))),
             'search' => $search,
         ]);
     }

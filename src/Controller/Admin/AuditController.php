@@ -22,7 +22,7 @@ final class AuditController extends AbstractController
         // Le filtre est validé : toute valeur hors de la liste des actions connues est ignorée
         $action = $request->query->getString('action');
         $action = array_key_exists($action, AuditLogger::ACTIONS) ? $action : null;
-        $page = max(1, $request->query->getInt('page', 1));
+        $page = max(1, (int) $request->query->get('page', 1));
 
         $logs = $repository->search($action, $page, self::PAR_PAGE);
         $total = count($logs);
