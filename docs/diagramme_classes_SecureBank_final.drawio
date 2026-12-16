@@ -1,0 +1,120 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="classes-securebank" name="Diagramme de classes">
+    <mxGraphModel dx="1229" dy="739" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=0;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;" value="Diagramme de classes – SecureBank (version finale)" vertex="1">
+          <mxGeometry height="30" width="1160" x="40" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;horizontal=1;collapsible=0;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="User" vertex="1">
+          <mxGeometry height="288" width="260" x="40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="user_a" parent="user" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=0;fontSize=12;" value="- id : int&#xa;- email : string&#xa;- password : string&#xa;- nom : string&#xa;- prenom : string&#xa;- cin : string&#xa;- telephone : string&#xa;- roles : array&#xa;- dateInscription : DateTimeImmutable&#xa;- isActivate : bool" vertex="1">
+          <mxGeometry height="190" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="user_l" parent="user" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="260" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="user_m" parent="user" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=0;fontSize=12;" value="+ getRoles() : array&#xa;+ getUserIdentifier() : string&#xa;+ isActivate() : bool" vertex="1">
+          <mxGeometry height="64" width="260" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="compte" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;horizontal=1;collapsible=0;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Compte" vertex="1">
+          <mxGeometry height="144" width="260" x="480" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="compte_a" parent="compte" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=0;fontSize=12;" value="- id : int&#xa;- rib : string&#xa;- type : string&#xa;- solde : decimal&#xa;- dateCreation : DateTimeImmutable&#xa;- statut : string" vertex="1">
+          <mxGeometry height="118" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="transaction" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;horizontal=1;collapsible=0;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Transaction" vertex="1">
+          <mxGeometry height="162" width="260" x="940" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="transaction_a" parent="transaction" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=0;fontSize=12;" value="- id : int&#xa;- reference : string&#xa;- montant : decimal&#xa;- type : string&#xa;- motif : string&#xa;- dateTransaction : DateTimeImmutable&#xa;- statut : string" vertex="1">
+          <mxGeometry height="136" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="demande" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;horizontal=1;collapsible=0;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="DemandeService" vertex="1">
+          <mxGeometry height="144" width="260" x="40" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="demande_a" parent="demande" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=0;fontSize=12;" value="- id : int&#xa;- dateDemande : DateTimeImmutable&#xa;- statut : string&#xa;- justificatif : string&#xa;- commentaire : string&#xa;- dateTraitement : DateTimeImmutable" vertex="1">
+          <mxGeometry height="118" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="service" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;horizontal=1;collapsible=0;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;" value="Service" vertex="1">
+          <mxGeometry height="162" width="260" x="480" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="service_a" parent="service" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=0;fontSize=12;" value="- id : int&#xa;- nom : string&#xa;- description : text&#xa;- categorie : string&#xa;- frais : decimal&#xa;- image : string&#xa;- isDisponible : bool" vertex="1">
+          <mxGeometry height="136" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;horizontal=1;collapsible=0;fillColor=#d5e8d4;strokeColor=#82b366;swimlaneFillColor=#ffffff;" value="AuditLog" vertex="1">
+          <mxGeometry height="144" width="260" x="940" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="audit_a" parent="audit" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=0;fontSize=12;" value="- id : int&#xa;- createdAt : DateTimeImmutable&#xa;- action : string&#xa;- acteur : string&#xa;- ip : string&#xa;- details : text" vertex="1">
+          <mxGeometry height="118" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="e_user_compte" edge="1" parent="1" source="user" style="endArrow=none;html=1;rounded=0;fontStyle=2;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.139;exitDx=0;exitDy=0;entryX=0;entryY=0.278;entryDx=0;entryDy=0;" target="compte" value="possède">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_user_compte_s" connectable="0" parent="e_user_compte" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_user_compte_t" connectable="0" parent="e_user_compte" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_emet" edge="1" parent="1" source="compte" style="endArrow=none;html=1;rounded=0;fontStyle=2;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.208;exitDx=0;exitDy=0;entryX=0;entryY=0.185;entryDx=0;entryDy=0;" target="transaction" value="émet (compteSource)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_emet_s" connectable="0" parent="e_emet" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="-0.85" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_emet_t" connectable="0" parent="e_emet" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.85" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_recoit" edge="1" parent="1" source="compte" style="endArrow=none;html=1;rounded=0;fontStyle=2;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.486;exitDx=0;exitDy=0;entryX=0;entryY=0.432;entryDx=0;entryDy=0;" target="transaction" value="reçoit (compteDestination)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_recoit_s" connectable="0" parent="e_recoit" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="0..1" vertex="1">
+          <mxGeometry relative="1" x="-0.85" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_recoit_t" connectable="0" parent="e_recoit" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.85" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_user_demande" edge="1" parent="1" source="user" style="endArrow=none;html=1;rounded=0;fontStyle=2;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="demande" value="effectue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_user_demande_s" connectable="0" parent="e_user_demande" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint x="12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_user_demande_t" connectable="0" parent="e_user_demande" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint x="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_demande_service" edge="1" parent="1" source="demande" style="endArrow=none;html=1;rounded=0;fontStyle=2;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.486;exitDx=0;exitDy=0;entryX=0;entryY=0.432;entryDx=0;entryDy=0;" target="service" value="concerne">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_demande_service_s" connectable="0" parent="e_demande_service" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="-0.8" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_demande_service_t" connectable="0" parent="e_demande_service" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontStyle=1;fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.8" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
