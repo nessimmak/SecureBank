@@ -3,32 +3,76 @@
 {% block title %}Administration - SecureBank{% endblock %}
 
 {% block body %}
-    <div class="d-flex" style="min-height: 100vh;">
+    {% set route = app.current_route|default('') %}
+    {% set liens = [
+    {'route': 'admin_dashboard', 'prefixe': 'admin_dashboard', 'libelle': 'Tableau de bord'},
+    {'route': 'app_admin_service_index', 'prefixe': 'app_admin_service', 'libelle': 'Services'},
+    {'route': 'app_admin_client_index', 'prefixe': 'app_admin_client', 'libelle': 'Clients'},
+    {'route': 'app_admin_compte_index', 'prefixe': 'app_admin_compte', 'libelle': 'Comptes bancaires'},
+    {'route': 'app_admin_demande_index', 'prefixe': 'app_admin_demande', 'libelle': 'Demandes de services'},
+    {'route': 'app_admin_transaction_index', 'prefixe': 'app_admin_transaction', 'libelle': 'Transactions'},
+    {'route': 'app_admin_audit_index', 'prefixe': 'app_admin_audit', 'libelle': "Journal d'audit"},
+] %}
 
-        {# ===== Barre latérale ===== #}
-        <nav class="bg-dark text-white p-3 d-flex flex-column" style="width: 250px;">
-            <h4 class="text-center mb-4">SecureBank</h4>
-            <p class="text-center text-secondary small mb-4">Espace administrateur</p>
+    <div class="d-lg-flex" style="min-height: 100vh;">
 
-            <ul class="nav nav-pills flex-column mb-auto">
-                <li class="nav-item mb-1">
-                    <a href="{{ path('admin_dashboard') }}" class="nav-link text-white">Tableau de bord</a>
-                </li>
-                <li class="nav-item mb-1"><a href="{{ path('app_admin_service_index') }}" class="nav-link text-white">Services</a></li>
-                <li class="nav-item mb-1"><a href="{{ path('app_admin_client_index') }}" class="nav-link text-white">Clients</a></li>
-                <li class="nav-item mb-1"><a href="{{ path('app_admin_compte_index') }}" class="nav-link text-white">Comptes bancaires</a></li>
-                <li class="nav-item mb-1"><a href="{{ path('app_admin_demande_index') }}" class="nav-link text-white">Demandes de services</a></li>
-                <li class="nav-item mb-1"><a href="{{ path('app_admin_transaction_index') }}" class="nav-link text-white">Transactions</a></li>
-                <li class="nav-item mb-1"><a href="{{ path('app_admin_audit_index') }}" class="nav-link text-white">Journal d'audit</a></li>
-            </ul>
+        {# ===== Barre supérieure : petits écrans uniquement ===== #}
+        <header class="navbar navbar-dark bg-dark d-lg-none px-3">
+            <span class="navbar-brand fw-bold mb-0">SecureBank <small class="text-secondary fw-normal">Admin</small></span>
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#menuAdmin"
+                aria-controls="menuAdmin"
+                aria-label="Ouvrir le menu"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </header>
 
-            <hr>
-            <div class="small mb-2">Connecté : {{ app.user.prenom }} {{ app.user.nom }}</div>
-            <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm">Se déconnecter</a>
+        {# ===== Menu : barre latérale sur grand écran, tiroir sur petit écran ===== #}
+        <nav
+            class="offcanvas-lg offcanvas-start bg-dark text-white d-flex flex-column flex-shrink-0"
+            tabindex="-1"
+            id="menuAdmin"
+            aria-labelledby="menuAdminTitre"
+            style="width: 250px;"
+        >
+            <div class="offcanvas-header d-lg-none">
+                <h5 class="offcanvas-title" id="menuAdminTitre">Menu</h5>
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="offcanvas"
+                    data-bs-target="#menuAdmin"
+                    aria-label="Fermer"
+                ></button>
+            </div>
+
+            <div class="offcanvas-body d-flex flex-column flex-grow-1 p-3">
+                <h4 class="text-center mb-1 d-none d-lg-block">SecureBank</h4>
+                <p class="text-center text-secondary small mb-4 d-none d-lg-block">Espace administrateur</p>
+
+                <ul class="nav nav-pills flex-column mb-auto">
+                    {% for lien in liens %}
+                        <li class="nav-item mb-1">
+                            <a
+                                href="{{ path(lien.route) }}"
+                                class="nav-link text-white {{ route starts with lien.prefixe ? 'active' }}"
+                            >{{ lien.libelle }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <hr>
+                <div class="small mb-2">Connecté : {{ app.user.prenom }} {{ app.user.nom }}</div>
+                <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm">Se déconnecter</a>
+            </div>
         </nav>
 
         {# ===== Contenu de la page ===== #}
-        <main class="flex-grow-1 p-4 bg-light">
+        <main class="flex-grow-1 p-3 p-lg-4 bg-light" style="min-width: 0;">
             {% for type, messages in app.flashes %}
                 {% for message in messages %}
                     <div class="alert alert-{{ type }} alert-dismissible fade show">

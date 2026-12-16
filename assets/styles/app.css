@@ -1,0 +1,9 @@
+/* Les tableaux larges défilent horizontalement dans leur carte au lieu de déborder de la page */
+.card-body.p-0 {
+    overflow-x: auto;
+}
+
+/* Les graphiques ne dépassent jamais de leur colonne */
+canvas {
+    max-width: 100%;
+}
