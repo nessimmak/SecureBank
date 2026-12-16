@@ -35,4 +35,10 @@ return [
         'version' => '5.3.9',
         'type' => 'css',
     ],
+    'chart.js/auto' => [
+        'version' => '4.6.3',
+    ],
+    '@kurkle/color' => [
+        'version' => '0.6.6',
+    ],
 ];

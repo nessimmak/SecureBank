@@ -5,36 +5,138 @@
 {% block admin_content %}
     <h1 class="mb-4">Tableau de bord</h1>
 
-    <div class="row g-4">
-        <div class="col-md-3">
-            <div class="card text-bg-primary shadow-sm">
+    {% if nbTransactionsEnAttente > 0 %}
+        <div class="alert alert-warning d-flex justify-content-between align-items-center">
+            <span><strong>{{ nbTransactionsEnAttente }}</strong> transaction(s) en attente de validation.</span>
+            <a href="{{ path('app_admin_transaction_index', {'statut': 'en_attente'}) }}" class="btn btn-sm btn-warning">Traiter</a>
+        </div>
+    {% endif %}
+
+    {# ===== Indicateurs ===== #}
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card text-bg-primary shadow-sm h-100">
                 <div class="card-body">
-                    <h6 class="card-title">Utilisateurs</h6>
-                    <p class="display-6 mb-0">{{ nbUtilisateurs }}</p>
+                    <h6 class="card-title">Clients inscrits</h6>
+                    <p class="display-6 mb-0">{{ nbClients }}</p>
+                    <small>dont {{ nbClientsBloques }} bloqué(s)</small>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-bg-success shadow-sm">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card text-bg-success shadow-sm h-100">
                 <div class="card-body">
-                    <h6 class="card-title">Comptes bancaires</h6>
+                    <h6 class="card-title">Comptes actifs</h6>
                     <p class="display-6 mb-0">{{ nbComptes }}</p>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-bg-info shadow-sm">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card text-bg-info shadow-sm h-100">
                 <div class="card-body">
-                    <h6 class="card-title">Transactions</h6>
-                    <p class="display-6 mb-0">{{ nbTransactions }}</p>
+                    <h6 class="card-title">Encours total</h6>
+                    <p class="fs-3 mb-0">{{ soldeTotal|number_format(3, ',', ' ') }} <small class="fs-6">TND</small></p>
+                    <small>soldes des comptes actifs</small>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-bg-warning shadow-sm">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card text-bg-warning shadow-sm h-100">
                 <div class="card-body">
                     <h6 class="card-title">Demandes en attente</h6>
                     <p class="display-6 mb-0">{{ nbDemandesEnAttente }}</p>
+                    <a href="{{ path('app_admin_demande_index', {'statut': 'en_attente'}) }}" class="link-dark small">Voir les demandes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ===== Graphiques ===== #}
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">Volume des transactions validées (6 derniers mois)</div>
+                <div class="card-body">
+                    <div style="position: relative; height: 280px;">
+                        <canvas
+                            data-controller="chart"
+                            data-chart-type-value="bar"
+                            data-chart-labels-value="{{ volume.labels|json_encode }}"
+                            data-chart-data-value="{{ volume.data|json_encode }}"
+                            data-chart-label-value="Volume (TND)"
+                        ></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">Types de comptes</div>
+                <div class="card-body">
+                    {% if typesComptes.data|length > 0 %}
+                        <div style="position: relative; height: 280px;">
+                            <canvas
+                                data-controller="chart"
+                                data-chart-type-value="doughnut"
+                                data-chart-labels-value="{{ typesComptes.labels|json_encode }}"
+                                data-chart-data-value="{{ typesComptes.data|json_encode }}"
+                                data-chart-label-value="Comptes"
+                            ></canvas>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Aucun compte ouvert pour le moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">Services les plus demandés</div>
+                <div class="card-body">
+                    {% if services.data|length > 0 %}
+                        <div style="position: relative; height: 280px;">
+                            <canvas
+                                data-controller="chart"
+                                data-chart-type-value="bar"
+                                data-chart-horizontal-value="true"
+                                data-chart-labels-value="{{ services.labels|json_encode }}"
+                                data-chart-data-value="{{ services.data|json_encode }}"
+                                data-chart-label-value="Demandes"
+                            ></canvas>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Aucune demande de service pour le moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold d-flex justify-content-between">
+                    <span>Demandes par statut</span>
+                    <span class="text-muted fw-normal">
+                        Taux d'acceptation :
+                        {% if tauxAcceptation is not null %}<strong>{{ tauxAcceptation }} %</strong>{% else %}—{% endif %}
+                    </span>
+                </div>
+                <div class="card-body">
+                    {% if nbDemandes > 0 %}
+                        <div style="position: relative; height: 280px;">
+                            <canvas
+                                data-controller="chart"
+                                data-chart-type-value="doughnut"
+                                data-chart-labels-value="{{ statutsDemandes.labels|json_encode }}"
+                                data-chart-data-value="{{ statutsDemandes.data|json_encode }}"
+                                data-chart-colors-value="{{ ['#ffc107', '#198754', '#dc3545']|json_encode }}"
+                                data-chart-label-value="Demandes"
+                            ></canvas>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Aucune demande de service pour le moment.</p>
+                    {% endif %}
                 </div>
             </div>
         </div>
